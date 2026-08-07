@@ -100,11 +100,9 @@ public class PredictionServiceImpl implements PredictionService {
         Set<Long> matchIds = predictions.stream()
                 .map(Prediction::getMatchId)
                 .collect(Collectors.toSet());
-        Map<Long, Match> matchMap = Collections.emptyMap();
-        if (!matchIds.isEmpty()) {
-            matchMap = matchMapper.selectBatchIds(matchIds).stream()
-                    .collect(Collectors.toMap(Match::getId, m -> m));
-        }
+        final Map<Long, Match> matchMap = matchIds.isEmpty() ? Collections.emptyMap() :
+                matchMapper.selectBatchIds(matchIds).stream()
+                        .collect(Collectors.toMap(Match::getId, m -> m));
 
         return predictions.stream().map(p -> {
             Map<String, Object> map = new HashMap<>();
