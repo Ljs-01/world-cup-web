@@ -165,7 +165,7 @@ INSERT INTO matches (id, home_team_id, away_team_id, stage, group_name, match_da
 -- R32 Match 7: 1M(Croatia) vs 2N(Chile)
 (55, 37, 41, 'R32', NULL, '2026-07-01 20:00:00', 'FINISHED', 2, 1, 'HOME'),
 -- R32 Match 8: 1O(Algeria) vs 2P(Wales)
-(56, 44, 46, 'R32', NULL, '2026-07-01 17:00:00', 'FINISHED', 1, 1, 'DRAW'),
+(56, 44, 46, 'R32', NULL, '2026-07-01 17:00:00', 'FINISHED', 1, 1, 'HOME'),
 -- R32 Match 9: 1B(Uruguay) vs 2A(Canada)
 (57, 5,  1,  'R32', NULL, '2026-06-29 14:00:00', 'FINISHED', 1, 0, 'HOME'),
 -- R32 Match 10: 1D(Brazil) vs 2C(Poland)
@@ -191,7 +191,7 @@ INSERT INTO matches (id, home_team_id, away_team_id, stage, group_name, match_da
 -- W51(France) vs W52(Germany)
 (66, 13, 19, 'R16', NULL, '2026-07-03 17:00:00', 'FINISHED', 2, 1, 'HOME'),
 -- W53(Italy) vs W54(Belgium)
-(67, 25, 31, 'R16', NULL, '2026-07-04 20:00:00', 'FINISHED', 1, 1, 'DRAW'),
+(67, 25, 31, 'R16', NULL, '2026-07-04 20:00:00', 'FINISHED', 1, 1, 'HOME'),
 -- W55(Croatia) vs W56(Algeria)
 (68, 37, 44, 'R16', NULL, '2026-07-04 17:00:00', 'FINISHED', 2, 0, 'HOME'),
 -- W57(Uruguay) vs W58(Brazil)
@@ -221,17 +221,17 @@ INSERT INTO matches (id, home_team_id, away_team_id, stage, group_name, match_da
 -- W73(Argentina) vs W74(Italy)
 (77, 7,  25, 'SF', NULL, '2026-07-12 20:00:00', 'FINISHED', 2, 1, 'HOME'),
 -- W75(Brazil) vs W76(Portugal)
-(78, 10, 28, 'SF', NULL, '2026-07-13 20:00:00', 'FINISHED', 1, 1, 'DRAW');
+(78, 10, 28, 'SF', NULL, '2026-07-13 20:00:00', 'FINISHED', 1, 1, 'HOME');
 
 -- Third place match (ID 79)
 -- L77(Italy) vs L78(Portugal)
 INSERT INTO matches (id, home_team_id, away_team_id, stage, group_name, match_date, status, home_score, away_score, winner) VALUES
-(79, 25, 28, '3RD', NULL, '2026-07-16 20:00:00', 'FINISHED', 2, 2, 'DRAW');
+(79, 25, 28, '3RD', NULL, '2026-07-16 20:00:00', 'FINISHED', 2, 2, 'HOME');
 
 -- Final (ID 80)
 -- W77(Argentina) vs W78(Brazil)
 INSERT INTO matches (id, home_team_id, away_team_id, stage, group_name, match_date, status, home_score, away_score, winner) VALUES
-(80, 7,  10, 'FINAL', NULL, '2026-07-17 20:00:00', 'FINISHED', 1, 1, 'DRAW');
+(80, 7,  10, 'FINAL', NULL, '2026-07-17 20:00:00', 'FINISHED', 1, 1, 'HOME');
 
 -- Discussions for each match
 INSERT INTO discussions (id, match_id, title, created_at) VALUES
