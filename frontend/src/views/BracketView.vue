@@ -1,9 +1,10 @@
 <template>
   <div class="bracket">
     <h2>淘汰赛对阵图</h2>
-    <div v-for="stage in stages" :key="stage.key" class="stage-section">
+    <div v-if="loading" class="loading-wrap"><el-icon class="is-loading"><Loading /></el-icon><span>加载中...</span></div>
+    <div v-for="stage in knockoutStages" :key="stage.key" class="stage-section">
       <h3>{{ stage.label }}</h3>
-      <div class="bracket-matches">
+      <div class="bracket-matches" v-if="getMatchesByStage(stage.key).length > 0">
         <div v-for="m in getMatchesByStage(stage.key)" :key="m.id" class="bracket-match">
           <span :class="{ winner: m.winner === 'HOME' }">{{ m.homeTeamName }}</span>
           <span class="score" v-if="m.homeScore != null">{{ m.homeScore }} : {{ m.awayScore }}</span>
@@ -11,31 +12,33 @@
           <span :class="{ winner: m.winner === 'AWAY' }">{{ m.awayTeamName }}</span>
         </div>
       </div>
+      <el-empty v-else :description="`暂无${stage.label}数据`" :image-size="60" />
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { getBracket } from '../api/matches'
+import { STAGES } from '../constants'
 
-const stages = [
-  { key: 'R32', label: '1/16决赛' },
-  { key: 'R16', label: '1/8决赛' },
-  { key: 'QF', label: '1/4决赛' },
-  { key: 'SF', label: '半决赛' },
-  { key: '3RD', label: '三四名决赛' },
-  { key: 'FINAL', label: '决赛' }
-]
-
+const knockoutStages = computed(() => STAGES.filter(s => s.key !== 'GROUP'))
 const matches = ref([])
+const loading = ref(false)
 
 function getMatchesByStage(stage) {
   return matches.value.filter(m => m.stage === stage)
 }
 
 onMounted(async () => {
-  matches.value = await getBracket()
+  loading.value = true
+  try {
+    matches.value = await getBracket() || []
+  } catch (e) {
+    matches.value = []
+  } finally {
+    loading.value = false
+  }
 })
 </script>
 
@@ -47,4 +50,6 @@ onMounted(async () => {
 .bracket-match span { font-size: 14px; }
 .score { font-weight: bold; color: #409EFF; }
 .winner { font-weight: bold; color: #f56c6c; }
+.loading-wrap { text-align: center; padding: 40px; color: #909399; }
+.loading-wrap span { margin-left: 8px; }
 </style>
