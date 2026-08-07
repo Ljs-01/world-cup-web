@@ -1,0 +1,136 @@
+﻿ .../main/java/com/football/config/CorsConfig.java  | 26 ++++++++++++++
+ .../football/config/JwtAuthenticationFilter.java   | 40 ++++++++++++++++++++++
+ .../java/com/football/config/SecurityConfig.java   | 40 ++++++++++++++++++++++
+ 3 files changed, 106 insertions(+)
+
+
+---FULL DIFF---
+
+
+diff --git a/backend/src/main/java/com/football/config/CorsConfig.java b/backend/src/main/java/com/football/config/CorsConfig.java
+new file mode 100644
+index 0000000..43d743a
+--- /dev/null
++++ b/backend/src/main/java/com/football/config/CorsConfig.java
+@@ -0,0 +1,26 @@
++package com.football.config;
++
++import org.springframework.context.annotation.Bean;
++import org.springframework.context.annotation.Configuration;
++import org.springframework.web.cors.CorsConfiguration;
++import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
++import org.springframework.web.filter.CorsFilter;
++
++import java.util.Arrays;
++
++@Configuration
++public class CorsConfig {
++
++    @Bean
++    public CorsFilter corsFilter() {
++        CorsConfiguration config = new CorsConfiguration();
++        config.setAllowedOriginPatterns(Arrays.asList("*"));
++        config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
++        config.setAllowedHeaders(Arrays.asList("*"));
++        config.setAllowCredentials(true);
++
++        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
++        source.registerCorsConfiguration("/**", config);
++        return new CorsFilter(source);
++    }
++}
+\ No newline at end of file
+diff --git a/backend/src/main/java/com/football/config/JwtAuthenticationFilter.java b/backend/src/main/java/com/football/config/JwtAuthenticationFilter.java
+new file mode 100644
+index 0000000..adb4998
+--- /dev/null
++++ b/backend/src/main/java/com/football/config/JwtAuthenticationFilter.java
+@@ -0,0 +1,40 @@
++package com.football.config;
++
++import com.football.util.JwtUtil;
++import jakarta.servlet.FilterChain;
++import jakarta.servlet.ServletException;
++import jakarta.servlet.http.HttpServletRequest;
++import jakarta.servlet.http.HttpServletResponse;
++import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
++import org.springframework.security.core.context.SecurityContextHolder;
++import org.springframework.stereotype.Component;
++import org.springframework.web.filter.OncePerRequestFilter;
++
++import java.io.IOException;
++import java.util.Collections;
++
++@Component
++public class JwtAuthenticationFilter extends OncePerRequestFilter {
++
++    private final JwtUtil jwtUtil;
++
++    public JwtAuthenticationFilter(JwtUtil jwtUtil) {
++        this.jwtUtil = jwtUtil;
++    }
++
++    @Override
++    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
++                                    FilterChain filterChain) throws ServletException, IOException {
++        String authHeader = request.getHeader("Authorization");
++        if (authHeader != null && authHeader.startsWith("Bearer ")) {
++            String token = authHeader.substring(7);
++            if (jwtUtil.validateToken(token)) {
++                String username = jwtUtil.getUsernameFromToken(token);
++                UsernamePasswordAuthenticationToken authentication =
++                        new UsernamePasswordAuthenticationToken(username, null, Collections.emptyList());
++                SecurityContextHolder.getContext().setAuthentication(authentication);
++            }
++        }
++        filterChain.doFilter(request, response);
++    }
++}
+\ No newline at end of file
+diff --git a/backend/src/main/java/com/football/config/SecurityConfig.java b/backend/src/main/java/com/football/config/SecurityConfig.java
+new file mode 100644
+index 0000000..ba34920
+--- /dev/null
++++ b/backend/src/main/java/com/football/config/SecurityConfig.java
+@@ -0,0 +1,40 @@
++package com.football.config;
++
++import org.springframework.context.annotation.Bean;
++import org.springframework.context.annotation.Configuration;
++import org.springframework.security.config.annotation.web.builders.HttpSecurity;
++import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
++import org.springframework.security.config.http.SessionCreationPolicy;
++import org.springframework.security.web.SecurityFilterChain;
++import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
++
++@Configuration
++@EnableWebSecurity
++public class SecurityConfig {
++
++    private final JwtAuthenticationFilter jwtFilter;
++
++    public SecurityConfig(JwtAuthenticationFilter jwtFilter) {
++        this.jwtFilter = jwtFilter;
++    }
++
++    @Bean
++    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
++        http.csrf(csrf -> csrf.disable())
++            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
++            .authorizeHttpRequests(auth -> auth
++                .requestMatchers("/api/auth/**").permitAll()
++                .requestMatchers("/api/matches/**").permitAll()
++                .requestMatchers("/api/teams/**").permitAll()
++                .requestMatchers("/api/groups").permitAll()
++                .requestMatchers("/api/standings/**").permitAll()
++                .requestMatchers("/api/bracket").permitAll()
++                .requestMatchers("/api/discussions/*/replies").permitAll()
++                .requestMatchers("/api/discussions/*").permitAll()
++                .requestMatchers("/api/leaderboard").permitAll()
++                .anyRequest().authenticated()
++            )
++            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
++        return http.build();
++    }
++}
+\ No newline at end of file

@@ -1,0 +1,172 @@
+﻿ .../com/football/config/MyBatisPlusConfig.java     | 16 +++++++++++++
+ .../java/com/football/mapper/DiscussionMapper.java | 12 ++++++++++
+ .../main/java/com/football/mapper/MatchMapper.java | 27 ++++++++++++++++++++++
+ .../java/com/football/mapper/PredictionMapper.java | 18 +++++++++++++++
+ .../main/java/com/football/mapper/ReplyMapper.java | 16 +++++++++++++
+ .../main/java/com/football/mapper/TeamMapper.java  |  9 ++++++++
+ .../main/java/com/football/mapper/UserMapper.java  | 12 ++++++++++
+ 7 files changed, 110 insertions(+)
+
+
+---FULL DIFF---
+
+
+diff --git a/backend/src/main/java/com/football/config/MyBatisPlusConfig.java b/backend/src/main/java/com/football/config/MyBatisPlusConfig.java
+new file mode 100644
+index 0000000..1a577d6
+--- /dev/null
++++ b/backend/src/main/java/com/football/config/MyBatisPlusConfig.java
+@@ -0,0 +1,16 @@
++package com.football.config;
++
++import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
++import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
++import org.springframework.context.annotation.Bean;
++import org.springframework.context.annotation.Configuration;
++
++@Configuration
++public class MyBatisPlusConfig {
++    @Bean
++    public MybatisPlusInterceptor mybatisPlusInterceptor() {
++        MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
++        interceptor.addInnerInterceptor(new PaginationInnerInterceptor());
++        return interceptor;
++    }
++}
+\ No newline at end of file
+diff --git a/backend/src/main/java/com/football/mapper/DiscussionMapper.java b/backend/src/main/java/com/football/mapper/DiscussionMapper.java
+new file mode 100644
+index 0000000..ef4138b
+--- /dev/null
++++ b/backend/src/main/java/com/football/mapper/DiscussionMapper.java
+@@ -0,0 +1,12 @@
++package com.football.mapper;
++
++import com.baomidou.mybatisplus.core.mapper.BaseMapper;
++import com.football.entity.Discussion;
++import org.apache.ibatis.annotations.Mapper;
++import org.apache.ibatis.annotations.Select;
++
++@Mapper
++public interface DiscussionMapper extends BaseMapper<Discussion> {
++    @Select("SELECT * FROM discussions WHERE match_id = #{matchId}")
++    Discussion findByMatchId(Long matchId);
++}
+\ No newline at end of file
+diff --git a/backend/src/main/java/com/football/mapper/MatchMapper.java b/backend/src/main/java/com/football/mapper/MatchMapper.java
+new file mode 100644
+index 0000000..a2d05b1
+--- /dev/null
++++ b/backend/src/main/java/com/football/mapper/MatchMapper.java
+@@ -0,0 +1,27 @@
++package com.football.mapper;
++
++import com.baomidou.mybatisplus.core.mapper.BaseMapper;
++import com.football.entity.Match;
++import org.apache.ibatis.annotations.Mapper;
++import org.apache.ibatis.annotations.Select;
++import java.util.List;
++
++@Mapper
++public interface MatchMapper extends BaseMapper<Match> {
++
++    @Select("SELECT m.*, ht.name as home_team_name, at.name as away_team_name " +
++            "FROM matches m " +
++            "JOIN teams ht ON m.home_team_id = ht.id " +
++            "JOIN teams at ON m.away_team_id = at.id " +
++            "WHERE m.stage = 'GROUP' AND m.group_name = #{groupName} " +
++            "ORDER BY m.match_date")
++    List<Match> findByGroup(String groupName);
++
++    @Select("SELECT m.*, ht.name as home_team_name, at.name as away_team_name " +
++            "FROM matches m " +
++            "JOIN teams ht ON m.home_team_id = ht.id " +
++            "JOIN teams at ON m.away_team_id = at.id " +
++            "WHERE m.stage = #{stage} " +
++            "ORDER BY m.match_date")
++    List<Match> findByStage(String stage);
++}
+\ No newline at end of file
+diff --git a/backend/src/main/java/com/football/mapper/PredictionMapper.java b/backend/src/main/java/com/football/mapper/PredictionMapper.java
+new file mode 100644
+index 0000000..4aaa6fa
+--- /dev/null
++++ b/backend/src/main/java/com/football/mapper/PredictionMapper.java
+@@ -0,0 +1,18 @@
++package com.football.mapper;
++
++import com.baomidou.mybatisplus.core.mapper.BaseMapper;
++import com.football.entity.Prediction;
++import org.apache.ibatis.annotations.Mapper;
++import org.apache.ibatis.annotations.Select;
++import java.util.List;
++import java.util.Map;
++
++@Mapper
++public interface PredictionMapper extends BaseMapper<Prediction> {
++
++    @Select("SELECT u.username, SUM(p.points) as total_points, COUNT(p.id) as total_predictions " +
++            "FROM predictions p JOIN users u ON p.user_id = u.id " +
++            "GROUP BY u.id, u.username " +
++            "ORDER BY total_points DESC")
++    List<Map<String, Object>> getLeaderboard();
++}
+\ No newline at end of file
+diff --git a/backend/src/main/java/com/football/mapper/ReplyMapper.java b/backend/src/main/java/com/football/mapper/ReplyMapper.java
+new file mode 100644
+index 0000000..f230064
+--- /dev/null
++++ b/backend/src/main/java/com/football/mapper/ReplyMapper.java
+@@ -0,0 +1,16 @@
++package com.football.mapper;
++
++import com.baomidou.mybatisplus.core.mapper.BaseMapper;
++import com.football.entity.Reply;
++import org.apache.ibatis.annotations.Mapper;
++import org.apache.ibatis.annotations.Select;
++import java.util.List;
++
++@Mapper
++public interface ReplyMapper extends BaseMapper<Reply> {
++    @Select("SELECT r.*, u.username FROM replies r " +
++            "JOIN users u ON r.user_id = u.id " +
++            "WHERE r.discussion_id = #{discussionId} " +
++            "ORDER BY r.created_at DESC")
++    List<Reply> findByDiscussionId(Long discussionId);
++}
+\ No newline at end of file
+diff --git a/backend/src/main/java/com/football/mapper/TeamMapper.java b/backend/src/main/java/com/football/mapper/TeamMapper.java
+new file mode 100644
+index 0000000..df1337e
+--- /dev/null
++++ b/backend/src/main/java/com/football/mapper/TeamMapper.java
+@@ -0,0 +1,9 @@
++package com.football.mapper;
++
++import com.baomidou.mybatisplus.core.mapper.BaseMapper;
++import com.football.entity.Team;
++import org.apache.ibatis.annotations.Mapper;
++
++@Mapper
++public interface TeamMapper extends BaseMapper<Team> {
++}
+\ No newline at end of file
+diff --git a/backend/src/main/java/com/football/mapper/UserMapper.java b/backend/src/main/java/com/football/mapper/UserMapper.java
+new file mode 100644
+index 0000000..3099749
+--- /dev/null
++++ b/backend/src/main/java/com/football/mapper/UserMapper.java
+@@ -0,0 +1,12 @@
++package com.football.mapper;
++
++import com.baomidou.mybatisplus.core.mapper.BaseMapper;
++import com.football.entity.User;
++import org.apache.ibatis.annotations.Mapper;
++import org.apache.ibatis.annotations.Select;
++
++@Mapper
++public interface UserMapper extends BaseMapper<User> {
++    @Select("SELECT * FROM users WHERE username = #{username}")
++    User findByUsername(String username);
++}
+\ No newline at end of file

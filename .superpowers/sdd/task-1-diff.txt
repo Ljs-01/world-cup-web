@@ -1,0 +1,434 @@
+﻿ backend/pom.xml                                    | 92 ++++++++++++++++++++++
+ .../java/com/football/FootballApplication.java     | 13 +++
+ backend/src/main/resources/application.yml         | 24 ++++++
+ frontend/index.html                                | 12 +++
+ frontend/package.json                              | 22 ++++++
+ frontend/src/App.vue                               | 20 +++++
+ frontend/src/components/NavBar.vue                 |  2 +
+ frontend/src/main.js                               | 17 ++++
+ frontend/src/router/index.js                       | 21 +++++
+ frontend/src/style.css                             |  2 +
+ frontend/src/views/BracketView.vue                 |  2 +
+ frontend/src/views/GroupsView.vue                  |  2 +
+ frontend/src/views/HomeView.vue                    |  2 +
+ frontend/src/views/LeaderboardView.vue             |  2 +
+ frontend/src/views/LoginView.vue                   |  2 +
+ frontend/src/views/MatchDetailView.vue             |  2 +
+ frontend/src/views/MatchesView.vue                 |  2 +
+ frontend/src/views/ProfileView.vue                 |  2 +
+ frontend/src/views/RegisterView.vue                |  2 +
+ frontend/src/views/TeamDetailView.vue              |  2 +
+ frontend/vite.config.js                            | 15 ++++
+ 21 files changed, 260 insertions(+)
+
+
+---FULL DIFF---
+
+
+diff --git a/backend/pom.xml b/backend/pom.xml
+new file mode 100644
+index 0000000..a38f9ae
+--- /dev/null
++++ b/backend/pom.xml
+@@ -0,0 +1,92 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<project xmlns="http://maven.apache.org/POM/4.0.0"
++         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
++         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
++    <modelVersion>4.0.0</modelVersion>
++    <parent>
++        <groupId>org.springframework.boot</groupId>
++        <artifactId>spring-boot-starter-parent</artifactId>
++        <version>3.2.0</version>
++    </parent>
++    <groupId>com.football</groupId>
++    <artifactId>football-prediction</artifactId>
++    <version>1.0.0</version>
++    <name>football-prediction</name>
++
++    <properties>
++        <java.version>17</java.version>
++    </properties>
++
++    <dependencies>
++        <dependency>
++            <groupId>org.springframework.boot</groupId>
++            <artifactId>spring-boot-starter-web</artifactId>
++        </dependency>
++        <dependency>
++            <groupId>org.springframework.boot</groupId>
++            <artifactId>spring-boot-starter-security</artifactId>
++        </dependency>
++        <dependency>
++            <groupId>com.baomidou</groupId>
++            <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
++            <version>3.5.5</version>
++        </dependency>
++        <dependency>
++            <groupId>com.mysql</groupId>
++            <artifactId>mysql-connector-j</artifactId>
++        </dependency>
++        <dependency>
++            <groupId>io.jsonwebtoken</groupId>
++            <artifactId>jjwt-api</artifactId>
++            <version>0.12.3</version>
++        </dependency>
++        <dependency>
++            <groupId>io.jsonwebtoken</groupId>
++            <artifactId>jjwt-impl</artifactId>
++            <version>0.12.3</version>
++            <scope>runtime</scope>
++        </dependency>
++        <dependency>
++            <groupId>io.jsonwebtoken</groupId>
++            <artifactId>jjwt-jackson</artifactId>
++            <version>0.12.3</version>
++            <scope>runtime</scope>
++        </dependency>
++        <dependency>
++            <groupId>org.projectlombok</groupId>
++            <artifactId>lombok</artifactId>
++            <optional>true</optional>
++        </dependency>
++        <dependency>
++            <groupId>org.springframework.boot</groupId>
++            <artifactId>spring-boot-starter-data-redis</artifactId>
++        </dependency>
++        <dependency>
++            <groupId>org.springframework.boot</groupId>
++            <artifactId>spring-boot-starter-test</artifactId>
++            <scope>test</scope>
++        </dependency>
++        <dependency>
++            <groupId>org.springframework.security</groupId>
++            <artifactId>spring-security-test</artifactId>
++            <scope>test</scope>
++        </dependency>
++    </dependencies>
++
++    <build>
++        <plugins>
++            <plugin>
++                <groupId>org.springframework.boot</groupId>
++                <artifactId>spring-boot-maven-plugin</artifactId>
++                <configuration>
++                    <excludes>
++                        <exclude>
++                            <groupId>org.projectlombok</groupId>
++                            <artifactId>lombok</artifactId>
++                        </exclude>
++                    </excludes>
++                </configuration>
++            </plugin>
++        </plugins>
++    </build>
++</project>
+\ No newline at end of file
+diff --git a/backend/src/main/java/com/football/FootballApplication.java b/backend/src/main/java/com/football/FootballApplication.java
+new file mode 100644
+index 0000000..ab25303
+--- /dev/null
++++ b/backend/src/main/java/com/football/FootballApplication.java
+@@ -0,0 +1,13 @@
++package com.football;
++
++import org.mybatis.spring.annotation.MapperScan;
++import org.springframework.boot.SpringApplication;
++import org.springframework.boot.autoconfigure.SpringBootApplication;
++
++@SpringBootApplication
++@MapperScan("com.football.mapper")
++public class FootballApplication {
++    public static void main(String[] args) {
++        SpringApplication.run(FootballApplication.class, args);
++    }
++}
+\ No newline at end of file
+diff --git a/backend/src/main/resources/application.yml b/backend/src/main/resources/application.yml
+new file mode 100644
+index 0000000..8c44781
+--- /dev/null
++++ b/backend/src/main/resources/application.yml
+@@ -0,0 +1,24 @@
++server:
++  port: 8080
++
++spring:
++  datasource:
++    url: jdbc:mysql://localhost:3306/football?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
++    username: root
++    password: root123
++    driver-class-name: com.mysql.cj.jdbc.Driver
++  data:
++    redis:
++      host: localhost
++      port: 6379
++
++mybatis-plus:
++  configuration:
++    map-underscore-to-camel-case: true
++  global-config:
++    db-config:
++      id-type: auto
++
++jwt:
++  secret: football-prediction-platform-secret-key-2026-world-cup
++  expiration: 604800000
+\ No newline at end of file
+diff --git a/frontend/index.html b/frontend/index.html
+new file mode 100644
+index 0000000..548eec9
+--- /dev/null
++++ b/frontend/index.html
+@@ -0,0 +1,12 @@
++<!DOCTYPE html>
++<html lang="zh-CN">
++<head>
++  <meta charset="UTF-8" />
++  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
++  <title>2026涓栫晫鏉娴嬪钩鍙?/title>
++</head>
++<body>
++  <div id="app"></div>
++  <script type="module" src="/src/main.js"></script>
++</body>
++</html>
+\ No newline at end of file
+diff --git a/frontend/package.json b/frontend/package.json
+new file mode 100644
+index 0000000..e66bd4e
+--- /dev/null
++++ b/frontend/package.json
+@@ -0,0 +1,22 @@
++{
++  "name": "football-frontend",
++  "version": "1.0.0",
++  "private": true,
++  "scripts": {
++    "dev": "vite",
++    "build": "vite build",
++    "preview": "vite preview"
++  },
++  "dependencies": {
++    "vue": "^3.4.0",
++    "vue-router": "^4.3.0",
++    "pinia": "^2.1.0",
++    "axios": "^1.6.0",
++    "element-plus": "^2.5.0",
++    "@element-plus/icons-vue": "^2.3.0"
++  },
++  "devDependencies": {
++    "@vitejs/plugin-vue": "^5.0.0",
++    "vite": "^5.0.0"
++  }
++}
+\ No newline at end of file
+diff --git a/frontend/src/App.vue b/frontend/src/App.vue
+new file mode 100644
+index 0000000..316158d
+--- /dev/null
++++ b/frontend/src/App.vue
+@@ -0,0 +1,20 @@
++<template>
++  <div id="app">
++    <NavBar />
++    <div class="main-container">
++      <router-view />
++    </div>
++  </div>
++</template>
++
++<script setup>
++import NavBar from './components/NavBar.vue'
++</script>
++
++<style scoped>
++.main-container {
++  max-width: 1200px;
++  margin: 0 auto;
++  padding: 20px;
++}
++</style>
+\ No newline at end of file
+diff --git a/frontend/src/components/NavBar.vue b/frontend/src/components/NavBar.vue
+new file mode 100644
+index 0000000..9dafb78
+--- /dev/null
++++ b/frontend/src/components/NavBar.vue
+@@ -0,0 +1,2 @@
++<template><div>NavBar</div></template>
++<script setup></script>
+\ No newline at end of file
+diff --git a/frontend/src/main.js b/frontend/src/main.js
+new file mode 100644
+index 0000000..2855db6
+--- /dev/null
++++ b/frontend/src/main.js
+@@ -0,0 +1,17 @@
++import { createApp } from 'vue'
++import { createPinia } from 'pinia'
++import ElementPlus from 'element-plus'
++import 'element-plus/dist/index.css'
++import * as ElementPlusIconsVue from '@element-plus/icons-vue'
++import App from './App.vue'
++import router from './router'
++import './style.css'
++
++const app = createApp(App)
++app.use(createPinia())
++app.use(router)
++app.use(ElementPlus)
++for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
++  app.component(key, component)
++}
++app.mount('#app')
+\ No newline at end of file
+diff --git a/frontend/src/router/index.js b/frontend/src/router/index.js
+new file mode 100644
+index 0000000..9f9e1a4
+--- /dev/null
++++ b/frontend/src/router/index.js
+@@ -0,0 +1,21 @@
++import { createRouter, createWebHistory } from 'vue-router'
++
++const routes = [
++  { path: '/', name: 'Home', component: () => import('../views/HomeView.vue') },
++  { path: '/matches', name: 'Matches', component: () => import('../views/MatchesView.vue') },
++  { path: '/matches/:id', name: 'MatchDetail', component: () => import('../views/MatchDetailView.vue') },
++  { path: '/groups', name: 'Groups', component: () => import('../views/GroupsView.vue') },
++  { path: '/bracket', name: 'Bracket', component: () => import('../views/BracketView.vue') },
++  { path: '/teams/:id', name: 'TeamDetail', component: () => import('../views/TeamDetailView.vue') },
++  { path: '/leaderboard', name: 'Leaderboard', component: () => import('../views/LeaderboardView.vue') },
++  { path: '/login', name: 'Login', component: () => import('../views/LoginView.vue') },
++  { path: '/register', name: 'Register', component: () => import('../views/RegisterView.vue') },
++  { path: '/profile', name: 'Profile', component: () => import('../views/ProfileView.vue') }
++]
++
++const router = createRouter({
++  history: createWebHistory(),
++  routes
++})
++
++export default router
+\ No newline at end of file
+diff --git a/frontend/src/style.css b/frontend/src/style.css
+new file mode 100644
+index 0000000..b77dcc6
+--- /dev/null
++++ b/frontend/src/style.css
+@@ -0,0 +1,2 @@
++* { margin: 0; padding: 0; box-sizing: border-box; }
++body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #f5f7fa; color: #333; }
+\ No newline at end of file
+diff --git a/frontend/src/views/BracketView.vue b/frontend/src/views/BracketView.vue
+new file mode 100644
+index 0000000..2e8ebb5
+--- /dev/null
++++ b/frontend/src/views/BracketView.vue
+@@ -0,0 +1,2 @@
++<template><div>BracketView</div></template>
++<script setup></script>
+\ No newline at end of file
+diff --git a/frontend/src/views/GroupsView.vue b/frontend/src/views/GroupsView.vue
+new file mode 100644
+index 0000000..f9fab64
+--- /dev/null
++++ b/frontend/src/views/GroupsView.vue
+@@ -0,0 +1,2 @@
++<template><div>GroupsView</div></template>
++<script setup></script>
+\ No newline at end of file
+diff --git a/frontend/src/views/HomeView.vue b/frontend/src/views/HomeView.vue
+new file mode 100644
+index 0000000..07c635d
+--- /dev/null
++++ b/frontend/src/views/HomeView.vue
+@@ -0,0 +1,2 @@
++<template><div>HomeView</div></template>
++<script setup></script>
+\ No newline at end of file
+diff --git a/frontend/src/views/LeaderboardView.vue b/frontend/src/views/LeaderboardView.vue
+new file mode 100644
+index 0000000..2690488
+--- /dev/null
++++ b/frontend/src/views/LeaderboardView.vue
+@@ -0,0 +1,2 @@
++<template><div>LeaderboardView</div></template>
++<script setup></script>
+\ No newline at end of file
+diff --git a/frontend/src/views/LoginView.vue b/frontend/src/views/LoginView.vue
+new file mode 100644
+index 0000000..7a675ed
+--- /dev/null
++++ b/frontend/src/views/LoginView.vue
+@@ -0,0 +1,2 @@
++<template><div>LoginView</div></template>
++<script setup></script>
+\ No newline at end of file
+diff --git a/frontend/src/views/MatchDetailView.vue b/frontend/src/views/MatchDetailView.vue
+new file mode 100644
+index 0000000..983ef87
+--- /dev/null
++++ b/frontend/src/views/MatchDetailView.vue
+@@ -0,0 +1,2 @@
++<template><div>MatchDetailView</div></template>
++<script setup></script>
+\ No newline at end of file
+diff --git a/frontend/src/views/MatchesView.vue b/frontend/src/views/MatchesView.vue
+new file mode 100644
+index 0000000..5b67571
+--- /dev/null
++++ b/frontend/src/views/MatchesView.vue
+@@ -0,0 +1,2 @@
++<template><div>MatchesView</div></template>
++<script setup></script>
+\ No newline at end of file
+diff --git a/frontend/src/views/ProfileView.vue b/frontend/src/views/ProfileView.vue
+new file mode 100644
+index 0000000..64a0d73
+--- /dev/null
++++ b/frontend/src/views/ProfileView.vue
+@@ -0,0 +1,2 @@
++<template><div>ProfileView</div></template>
++<script setup></script>
+\ No newline at end of file
+diff --git a/frontend/src/views/RegisterView.vue b/frontend/src/views/RegisterView.vue
+new file mode 100644
+index 0000000..75327b3
+--- /dev/null
++++ b/frontend/src/views/RegisterView.vue
+@@ -0,0 +1,2 @@
++<template><div>RegisterView</div></template>
++<script setup></script>
+\ No newline at end of file
+diff --git a/frontend/src/views/TeamDetailView.vue b/frontend/src/views/TeamDetailView.vue
+new file mode 100644
+index 0000000..67b0907
+--- /dev/null
++++ b/frontend/src/views/TeamDetailView.vue
+@@ -0,0 +1,2 @@
++<template><div>TeamDetailView</div></template>
++<script setup></script>
+\ No newline at end of file
+diff --git a/frontend/vite.config.js b/frontend/vite.config.js
+new file mode 100644
+index 0000000..a523b22
+--- /dev/null
++++ b/frontend/vite.config.js
+@@ -0,0 +1,15 @@
++import { defineConfig } from 'vite'
++import vue from '@vitejs/plugin-vue'
++
++export default defineConfig({
++  plugins: [vue()],
++  server: {
++    port: 5173,
++    proxy: {
++      '/api': {
++        target: 'http://localhost:8080',
++        changeOrigin: true
++      }
++    }
++  }
++})
+\ No newline at end of file
