@@ -2,6 +2,7 @@ package com.football.service;
 
 import com.football.dto.MatchVO;
 import com.football.dto.StandingVO;
+import com.football.entity.Team;
 import java.util.List;
 
 public interface MatchService {
@@ -9,4 +10,6 @@ public interface MatchService {
     MatchVO getMatchDetail(Long id);
     List<StandingVO> getStandings(String group);
     List<MatchVO> getBracket();
+    List<String> getGroups();
+    Team getTeamById(Long id);
 }

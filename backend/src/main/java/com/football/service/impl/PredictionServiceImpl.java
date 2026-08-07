@@ -97,6 +97,15 @@ public class PredictionServiceImpl implements PredictionService {
                         .eq(Prediction::getUserId, user.getId())
                         .orderByDesc(Prediction::getCreatedAt));
 
+        Set<Long> matchIds = predictions.stream()
+                .map(Prediction::getMatchId)
+                .collect(Collectors.toSet());
+        Map<Long, Match> matchMap = Collections.emptyMap();
+        if (!matchIds.isEmpty()) {
+            matchMap = matchMapper.selectBatchIds(matchIds).stream()
+                    .collect(Collectors.toMap(Match::getId, m -> m));
+        }
+
         return predictions.stream().map(p -> {
             Map<String, Object> map = new HashMap<>();
             map.put("id", p.getId());
@@ -107,7 +116,7 @@ public class PredictionServiceImpl implements PredictionService {
             map.put("points", p.getPoints());
             map.put("createdAt", p.getCreatedAt());
 
-            Match match = matchMapper.selectById(p.getMatchId());
+            Match match = matchMap.get(p.getMatchId());
             if (match != null) {
                 map.put("actualHomeScore", match.getHomeScore());
                 map.put("actualAwayScore", match.getAwayScore());

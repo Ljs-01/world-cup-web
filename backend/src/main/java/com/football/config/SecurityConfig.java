@@ -29,7 +29,6 @@ public class SecurityConfig {
                 .requestMatchers("/api/groups").permitAll()
                 .requestMatchers("/api/standings/**").permitAll()
                 .requestMatchers("/api/bracket").permitAll()
-                .requestMatchers("/api/discussions/*/replies").permitAll()
                 .requestMatchers("/api/discussions/*").permitAll()
                 .requestMatchers("/api/leaderboard").permitAll()
                 .anyRequest().authenticated()

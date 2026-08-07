@@ -2,6 +2,7 @@ package com.football.controller;
 
 import com.football.dto.MatchVO;
 import com.football.dto.StandingVO;
+import com.football.entity.Team;
 import com.football.service.MatchService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -39,5 +40,16 @@ public class MatchController {
     @GetMapping("/bracket")
     public ResponseEntity<List<MatchVO>> getBracket() {
         return ResponseEntity.ok(matchService.getBracket());
+    }
+
+    @GetMapping("/groups")
+    public ResponseEntity<List<String>> getGroups() {
+        return ResponseEntity.ok(matchService.getGroups());
+    }
+
+    @GetMapping("/teams/{id}")
+    public ResponseEntity<Team> getTeam(@PathVariable Long id) {
+        Team team = matchService.getTeamById(id);
+        return team != null ? ResponseEntity.ok(team) : ResponseEntity.notFound().build();
     }
 }

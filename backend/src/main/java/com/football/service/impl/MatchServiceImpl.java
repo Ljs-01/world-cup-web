@@ -34,23 +34,39 @@ public class MatchServiceImpl implements MatchService {
             wrapper.eq(Match::getGroupName, group);
         }
         wrapper.orderByAsc(Match::getMatchDate);
-        return matchMapper.selectList(wrapper).stream()
-                .map(this::toMatchVO)
+        List<Match> matches = matchMapper.selectList(wrapper);
+        Map<Long, Team> teamMap = loadAllTeams();
+        return matches.stream()
+                .map(m -> toMatchVO(m, teamMap))
                 .collect(Collectors.toList());
     }
 
     @Override
     public MatchVO getMatchDetail(Long id) {
         Match match = matchMapper.selectById(id);
-        return match != null ? toMatchVO(match) : null;
+        if (match == null) return null;
+        Map<Long, Team> teamMap = loadAllTeams();
+        return toMatchVO(match, teamMap);
+    }
+
+    @Override
+    public List<String> getGroups() {
+        return teamMapper.selectList(null).stream()
+                .map(Team::getGroupName)
+                .distinct()
+                .sorted()
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public Team getTeamById(Long id) {
+        return teamMapper.selectById(id);
     }
 
     @Override
     public List<StandingVO> getStandings(String group) {
         List<Team> teams = teamMapper.selectList(
                 new LambdaQueryWrapper<Team>().eq(Team::getGroupName, group));
-        Map<Long, Team> teamMap = teams.stream()
-                .collect(Collectors.toMap(Team::getId, t -> t));
 
         List<Match> matches = matchMapper.selectList(
                 new LambdaQueryWrapper<Match>()
@@ -111,15 +127,21 @@ public class MatchServiceImpl implements MatchService {
 
     @Override
     public List<MatchVO> getBracket() {
-        List<String> knockoutStages = Arrays.asList("R32", "R16", "QF", "SF", "FINAL");
+        List<String> knockoutStages = Arrays.asList("R32", "R16", "QF", "SF", "3RD", "FINAL");
         LambdaQueryWrapper<Match> wrapper = new LambdaQueryWrapper<>();
         wrapper.in(Match::getStage, knockoutStages).orderByAsc(Match::getMatchDate);
+        Map<Long, Team> teamMap = loadAllTeams();
         return matchMapper.selectList(wrapper).stream()
-                .map(this::toMatchVO)
+                .map(m -> toMatchVO(m, teamMap))
                 .collect(Collectors.toList());
     }
 
-    private MatchVO toMatchVO(Match match) {
+    private Map<Long, Team> loadAllTeams() {
+        return teamMapper.selectList(null).stream()
+                .collect(Collectors.toMap(Team::getId, t -> t));
+    }
+
+    private MatchVO toMatchVO(Match match, Map<Long, Team> teamMap) {
         MatchVO vo = new MatchVO();
         vo.setId(match.getId());
         vo.setHomeTeamId(match.getHomeTeamId());
@@ -132,8 +154,8 @@ public class MatchServiceImpl implements MatchService {
         vo.setAwayScore(match.getAwayScore());
         vo.setWinner(match.getWinner());
 
-        Team homeTeam = teamMapper.selectById(match.getHomeTeamId());
-        Team awayTeam = teamMapper.selectById(match.getAwayTeamId());
+        Team homeTeam = teamMap.get(match.getHomeTeamId());
+        Team awayTeam = teamMap.get(match.getAwayTeamId());
         if (homeTeam != null) vo.setHomeTeamName(homeTeam.getName());
         if (awayTeam != null) vo.setAwayTeamName(awayTeam.getName());
 

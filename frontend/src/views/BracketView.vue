@@ -5,10 +5,10 @@
       <h3>{{ stage.label }}</h3>
       <div class="bracket-matches">
         <div v-for="m in getMatchesByStage(stage.key)" :key="m.id" class="bracket-match">
-          <span :class="{ winner: m.winner === 'HOME_TEAM' }">{{ m.homeTeamName }}</span>
+          <span :class="{ winner: m.winner === 'HOME' }">{{ m.homeTeamName }}</span>
           <span class="score" v-if="m.homeScore != null">{{ m.homeScore }} : {{ m.awayScore }}</span>
           <span class="score" v-else>vs</span>
-          <span :class="{ winner: m.winner === 'AWAY_TEAM' }">{{ m.awayTeamName }}</span>
+          <span :class="{ winner: m.winner === 'AWAY' }">{{ m.awayTeamName }}</span>
         </div>
       </div>
     </div>
@@ -24,6 +24,7 @@ const stages = [
   { key: 'R16', label: '1/8决赛' },
   { key: 'QF', label: '1/4决赛' },
   { key: 'SF', label: '半决赛' },
+  { key: '3RD', label: '三四名决赛' },
   { key: 'FINAL', label: '决赛' }
 ]
 
