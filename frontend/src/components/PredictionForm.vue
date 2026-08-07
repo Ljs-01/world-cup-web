@@ -22,7 +22,9 @@
 
 <script setup>
 import { ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { submitPrediction } from '../api/predictions'
+import { useUserStore } from '../stores/user'
 
 const props = defineProps({
   modelValue: Boolean,
@@ -30,6 +32,8 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:modelValue', 'close', 'submitted'])
+const router = useRouter()
+const userStore = useUserStore()
 
 const visible = ref(props.modelValue)
 watch(() => props.modelValue, (v) => { visible.value = v })
@@ -40,6 +44,10 @@ const loading = ref(false)
 const submitResult = ref('')
 
 async function handleSubmit() {
+  if (!userStore.isLoggedIn) {
+    submitResult.value = '请先登录后再预测'
+    return
+  }
   loading.value = true
   try {
     const res = await submitPrediction({
@@ -48,13 +56,13 @@ async function handleSubmit() {
       awayScore: awayScore.value
     })
     if (res.success) {
-      submitResult.value = `预测成功！获得 ${res.points} 分`
+      submitResult.value = `预测成功！获得 ${res.points ?? 0} 分`
       emit('submitted')
     } else {
       submitResult.value = res.message
     }
   } catch (e) {
-    submitResult.value = '提交失败'
+    submitResult.value = '提交失败，请先登录'
   } finally {
     loading.value = false
   }

@@ -64,8 +64,8 @@ public class PredictionServiceImpl implements PredictionService {
         }
 
         Match match = matchMapper.selectById(request.getMatchId());
+        int points = 0;
         if (match != null && match.getHomeScore() != null && match.getAwayScore() != null) {
-            int points = 0;
             if (match.getHomeScore() > match.getAwayScore() && "HOME_WIN".equals(prediction.getPredictedResult())) {
                 points += 1;
             } else if (match.getHomeScore() < match.getAwayScore() && "AWAY_WIN".equals(prediction.getPredictedResult())) {
@@ -77,8 +77,8 @@ public class PredictionServiceImpl implements PredictionService {
                     && Objects.equals(match.getAwayScore(), prediction.getAwayScore())) {
                 points += 3;
             }
-            prediction.setPoints(points);
         }
+        prediction.setPoints(points);
 
         predictionMapper.insert(prediction);
         result.put("success", true);
