@@ -44,6 +44,11 @@ function handleSelect(index) {
     router.push(index)
   }
 }
+
+function handleLogout() {
+  userStore.logout()
+  router.push('/')
+}
 </script>
 
 <style scoped>

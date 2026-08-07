@@ -21,7 +21,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { submitPrediction } from '../api/predictions'
 
 const props = defineProps({
@@ -32,6 +32,8 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'close', 'submitted'])
 
 const visible = ref(props.modelValue)
+watch(() => props.modelValue, (v) => { visible.value = v })
+watch(visible, (v) => { emit('update:modelValue', v) })
 const homeScore = ref(0)
 const awayScore = ref(0)
 const loading = ref(false)
