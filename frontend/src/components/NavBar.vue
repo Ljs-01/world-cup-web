@@ -16,7 +16,7 @@
     <el-menu-item index="/leaderboard">排行榜</el-menu-item>
     <template v-if="userStore.isLoggedIn">
       <el-menu-item index="/profile">{{ userStore.username }}</el-menu-item>
-      <el-menu-item index="logout" @click="handleLogout">退出</el-menu-item>
+      <el-menu-item index="logout">退出</el-menu-item>
     </template>
     <template v-else>
       <el-menu-item index="/login">登录</el-menu-item>

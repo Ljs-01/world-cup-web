@@ -8,9 +8,6 @@ import java.util.List;
 
 @Mapper
 public interface ReplyMapper extends BaseMapper<Reply> {
-    @Select("SELECT r.*, u.username FROM replies r " +
-            "JOIN users u ON r.user_id = u.id " +
-            "WHERE r.discussion_id = #{discussionId} " +
-            "ORDER BY r.created_at DESC")
+    @Select("SELECT * FROM replies WHERE discussion_id = #{discussionId} ORDER BY created_at DESC")
     List<Reply> findByDiscussionId(Long discussionId);
 }

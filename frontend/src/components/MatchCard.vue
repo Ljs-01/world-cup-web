@@ -6,7 +6,7 @@
     </div>
     <div class="match-body">
       <div class="team home">
-        <span class="team-name">{{ match.homeTeamName }}</span>
+        <span class="team-name link" @click="$emit('teamDetail', match.homeTeamId)">{{ match.homeTeamName }}</span>
       </div>
       <div class="score">
         <template v-if="match.status === 'FINISHED'">
@@ -19,7 +19,7 @@
         </template>
       </div>
       <div class="team away">
-        <span class="team-name">{{ match.awayTeamName }}</span>
+        <span class="team-name link" @click="$emit('teamDetail', match.awayTeamId)">{{ match.awayTeamName }}</span>
       </div>
     </div>
     <div class="match-footer">
@@ -36,7 +36,7 @@ const props = defineProps({
   match: { type: Object, required: true }
 })
 
-defineEmits(['detail', 'predict'])
+defineEmits(['detail', 'predict', 'teamDetail'])
 
 const statusType = computed(() => {
   const map = { FINISHED: 'success', SCHEDULED: 'info', LIVE: 'danger' }
@@ -63,6 +63,8 @@ const formattedDate = computed(() => {
 .match-body { display: flex; align-items: center; justify-content: space-between; }
 .team { flex: 1; text-align: center; }
 .team-name { font-size: 16px; font-weight: 600; }
+.team-name.link { cursor: pointer; color: #409EFF; }
+.team-name.link:hover { text-decoration: underline; }
 .score { flex: 0 0 120px; text-align: center; }
 .score-num { font-size: 28px; font-weight: bold; color: #303133; }
 .score-divider { margin: 0 8px; font-size: 24px; color: #909399; }

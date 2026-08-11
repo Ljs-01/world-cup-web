@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api")
@@ -18,7 +19,9 @@ public class LeaderboardController {
     }
 
     @GetMapping("/leaderboard")
-    public ResponseEntity<List<LeaderboardVO>> getLeaderboard() {
-        return ResponseEntity.ok(predictionService.getLeaderboard());
+    public ResponseEntity<Map<String, Object>> getLeaderboard(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return ResponseEntity.ok(predictionService.getLeaderboard(page, size));
     }
 }

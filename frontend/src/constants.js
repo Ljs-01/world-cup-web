@@ -1,4 +1,4 @@
-export const GROUPS = ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P']
+export const GROUPS = ['A','B','C','D','E','F','G','H','I','J','K','L']
 export const STAGES = [
   { key: 'GROUP', label: '小组赛' },
   { key: 'R32', label: '1/16决赛' },

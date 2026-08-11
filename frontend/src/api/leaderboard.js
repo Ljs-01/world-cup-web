@@ -1,2 +1,2 @@
 import api from './index'
-export const getLeaderboard = () => api.get('/leaderboard')
+export const getLeaderboard = (params) => api.get('/leaderboard', { params })

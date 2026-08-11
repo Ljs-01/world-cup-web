@@ -20,5 +20,5 @@ mybatis-plus:
       id-type: auto
 
 jwt:
-  secret: football-prediction-platform-secret-key-2026-world-cup
+  secret: ${JWT_SECRET:football-prediction-platform-secret-key-2026-world-cup}
   expiration: 604800000

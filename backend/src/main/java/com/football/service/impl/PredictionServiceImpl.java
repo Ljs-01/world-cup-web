@@ -126,14 +126,30 @@ public class PredictionServiceImpl implements PredictionService {
     }
 
     @Override
-    public List<LeaderboardVO> getLeaderboard() {
-        List<Map<String, Object>> rows = predictionMapper.getLeaderboard();
-        return rows.stream().map(row -> {
-            LeaderboardVO vo = new LeaderboardVO();
-            vo.setUsername((String) row.get("username"));
-            vo.setTotalPoints(((Number) row.get("total_points")).intValue());
-            vo.setTotalPredictions(((Number) row.get("total_predictions")).intValue());
-            return vo;
-        }).collect(Collectors.toList());
+    public Map<String, Object> getLeaderboard(int page, int size) {
+        List<Map<String, Object>> allRows = predictionMapper.getLeaderboard();
+        int total = allRows.size();
+        int fromIndex = (page - 1) * size;
+        int toIndex = Math.min(fromIndex + size, total);
+
+        List<LeaderboardVO> list;
+        if (fromIndex >= total) {
+            list = Collections.emptyList();
+        } else {
+            list = allRows.subList(fromIndex, toIndex).stream().map(row -> {
+                LeaderboardVO vo = new LeaderboardVO();
+                vo.setUsername((String) row.get("username"));
+                vo.setTotalPoints(((Number) row.get("total_points")).intValue());
+                vo.setTotalPredictions(((Number) row.get("total_predictions")).intValue());
+                return vo;
+            }).collect(Collectors.toList());
+        }
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("list", list);
+        result.put("total", total);
+        result.put("page", page);
+        result.put("size", size);
+        return result;
     }
 }

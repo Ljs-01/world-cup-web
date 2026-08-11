@@ -1,7 +1,7 @@
 # 2026世界杯赛事信息与互动预测平台
 
 ## GitHub 仓库地址
-<待填写>
+https://github.com/Ljs-01/world-cup-web.git
 
 ## Docker 启动命令
 
@@ -22,8 +22,7 @@
 后端 API：http://localhost:8080
 
 ## 课程中印象最深刻的内容
-<待填写>
+无
 
 ## 课程改进建议
-
-<待填写>
+无

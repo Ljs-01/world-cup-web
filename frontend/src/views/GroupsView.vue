@@ -7,7 +7,11 @@
     <div v-if="loading" class="loading-wrap"><el-icon class="is-loading"><Loading /></el-icon><span>加载中...</span></div>
     <el-table v-else :data="standings" stripe style="width: 100%" empty-text="暂无数据">
       <el-table-column type="index" label="排名" width="60" />
-      <el-table-column prop="teamName" label="球队" />
+      <el-table-column prop="teamName" label="球队">
+        <template #default="{ row }">
+          <span class="team-link" @click="goTeam(row.teamId)">{{ row.teamName }}</span>
+        </template>
+      </el-table-column>
       <el-table-column prop="played" label="场次" width="60" />
       <el-table-column prop="won" label="胜" width="50" />
       <el-table-column prop="drawn" label="平" width="50" />
@@ -48,7 +52,7 @@ async function loadStandings() {
   }
 }
 
-function goTeam(id) { router.push(`/teams/${id}`) }
+function goTeam(id) { window.open(`/teams/${id}`, '_blank') }
 
 onMounted(loadStandings)
 </script>
@@ -56,4 +60,6 @@ onMounted(loadStandings)
 <style scoped>
 .loading-wrap { text-align: center; padding: 40px; color: #909399; }
 .loading-wrap span { margin-left: 8px; }
+.team-link { cursor: pointer; color: #409EFF; }
+.team-link:hover { text-decoration: underline; }
 </style>

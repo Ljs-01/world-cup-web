@@ -17,6 +17,7 @@
       :match="match"
       @detail="goDetail"
       @predict="openPredict"
+      @teamDetail="goTeam"
     />
     <PredictionForm
       v-model="showPredict"
@@ -49,7 +50,7 @@ async function loadMatches() {
     const params = { stage: filterStage.value }
     if (filterStage.value === 'GROUP') params.group = filterGroup.value
     const res = await getMatches(params)
-    matches.value = res || []
+    matches.value = res.list || []
   } catch (e) {
     matches.value = []
   } finally {
@@ -58,6 +59,7 @@ async function loadMatches() {
 }
 
 function goDetail(id) { router.push(`/matches/${id}`) }
+function goTeam(id) { window.open(`/teams/${id}`, '_blank') }
 function openPredict(id) {
   selectedMatch.value = matches.value.find(m => m.id === id) || {}
   showPredict.value = true

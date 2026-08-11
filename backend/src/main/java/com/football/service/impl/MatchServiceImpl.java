@@ -3,9 +3,13 @@ package com.football.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.football.dto.MatchVO;
 import com.football.dto.StandingVO;
+import com.football.entity.Coach;
 import com.football.entity.Match;
+import com.football.entity.Player;
 import com.football.entity.Team;
+import com.football.mapper.CoachMapper;
 import com.football.mapper.MatchMapper;
+import com.football.mapper.PlayerMapper;
 import com.football.mapper.TeamMapper;
 import com.football.service.MatchService;
 import org.springframework.stereotype.Service;
@@ -18,14 +22,19 @@ public class MatchServiceImpl implements MatchService {
 
     private final MatchMapper matchMapper;
     private final TeamMapper teamMapper;
+    private final PlayerMapper playerMapper;
+    private final CoachMapper coachMapper;
 
-    public MatchServiceImpl(MatchMapper matchMapper, TeamMapper teamMapper) {
+    public MatchServiceImpl(MatchMapper matchMapper, TeamMapper teamMapper,
+                            PlayerMapper playerMapper, CoachMapper coachMapper) {
         this.matchMapper = matchMapper;
         this.teamMapper = teamMapper;
+        this.playerMapper = playerMapper;
+        this.coachMapper = coachMapper;
     }
 
     @Override
-    public List<MatchVO> getMatches(String stage, String group) {
+    public Map<String, Object> getMatches(String stage, String group, int page, int size) {
         LambdaQueryWrapper<Match> wrapper = new LambdaQueryWrapper<>();
         if (stage != null && !stage.isEmpty()) {
             wrapper.eq(Match::getStage, stage);
@@ -34,11 +43,23 @@ public class MatchServiceImpl implements MatchService {
             wrapper.eq(Match::getGroupName, group);
         }
         wrapper.orderByAsc(Match::getMatchDate);
-        List<Match> matches = matchMapper.selectList(wrapper);
+        List<Match> allMatches = matchMapper.selectList(wrapper);
+        int total = allMatches.size();
+        int fromIndex = (page - 1) * size;
+        int toIndex = Math.min(fromIndex + size, total);
+
+        List<Match> pageMatches = fromIndex >= total ? Collections.emptyList() : allMatches.subList(fromIndex, toIndex);
         Map<Long, Team> teamMap = loadAllTeams();
-        return matches.stream()
+        List<MatchVO> list = pageMatches.stream()
                 .map(m -> toMatchVO(m, teamMap))
                 .collect(Collectors.toList());
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("list", list);
+        result.put("total", total);
+        result.put("page", page);
+        result.put("size", size);
+        return result;
     }
 
     @Override
@@ -121,8 +142,42 @@ public class MatchServiceImpl implements MatchService {
         return standings.values().stream()
                 .sorted(Comparator.comparingInt(StandingVO::getPoints).reversed()
                         .thenComparingInt(StandingVO::getGoalDifference).reversed()
-                        .thenComparingInt(StandingVO::getGoalsFor).reversed())
+                        .thenComparingInt(StandingVO::getGoalsFor).reversed()
+                        .thenComparing((a, b) -> compareHeadToHead(a, b, matches)))
                 .collect(Collectors.toList());
+    }
+
+    private int compareHeadToHead(StandingVO a, StandingVO b, List<Match> matches) {
+        int h2hPointsA = 0, h2hPointsB = 0;
+        int h2hGdA = 0, h2hGdB = 0;
+        int h2hGfA = 0, h2hGfB = 0;
+
+        for (Match match : matches) {
+            if (match.getHomeScore() == null || match.getAwayScore() == null) continue;
+            boolean aIsHome = match.getHomeTeamId().equals(a.getTeamId());
+            boolean aIsAway = match.getAwayTeamId().equals(a.getTeamId());
+            boolean bIsHome = match.getHomeTeamId().equals(b.getTeamId());
+            boolean bIsAway = match.getAwayTeamId().equals(b.getTeamId());
+
+            if (!((aIsHome || aIsAway) && (bIsHome || bIsAway))) continue;
+
+            int scoreA = aIsHome ? match.getHomeScore() : match.getAwayScore();
+            int scoreB = bIsHome ? match.getHomeScore() : match.getAwayScore();
+
+            h2hGfA += scoreA;
+            h2hGfB += scoreB;
+            h2hGdA += scoreA - scoreB;
+            h2hGdB += scoreB - scoreA;
+
+            if (scoreA > scoreB) { h2hPointsA += 3; }
+            else if (scoreA < scoreB) { h2hPointsB += 3; }
+            else { h2hPointsA += 1; h2hPointsB += 1; }
+        }
+
+        if (h2hPointsA != h2hPointsB) return Integer.compare(h2hPointsB, h2hPointsA);
+        if (h2hGdA != h2hGdB) return Integer.compare(h2hGdB, h2hGdA);
+        if (h2hGfA != h2hGfB) return Integer.compare(h2hGfB, h2hGfA);
+        return 0;
     }
 
     @Override
@@ -160,5 +215,32 @@ public class MatchServiceImpl implements MatchService {
         if (awayTeam != null) vo.setAwayTeamName(awayTeam.getName());
 
         return vo;
+    }
+
+    @Override
+    public List<Player> getTeamPlayers(Long teamId) {
+        return playerMapper.selectList(
+                new LambdaQueryWrapper<Player>()
+                        .eq(Player::getTeamId, teamId)
+                        .orderByAsc(Player::getJerseyNumber));
+    }
+
+    @Override
+    public List<Coach> getTeamCoaches(Long teamId) {
+        return coachMapper.selectList(
+                new LambdaQueryWrapper<Coach>().eq(Coach::getTeamId, teamId));
+    }
+
+    @Override
+    public List<MatchVO> getTeamMatches(Long teamId) {
+        LambdaQueryWrapper<Match> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Match::getHomeTeamId, teamId)
+                .or()
+                .eq(Match::getAwayTeamId, teamId);
+        wrapper.orderByAsc(Match::getMatchDate);
+        Map<Long, Team> teamMap = loadAllTeams();
+        return matchMapper.selectList(wrapper).stream()
+                .map(m -> toMatchVO(m, teamMap))
+                .collect(Collectors.toList());
     }
 }

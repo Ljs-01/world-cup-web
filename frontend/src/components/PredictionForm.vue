@@ -36,7 +36,14 @@ const router = useRouter()
 const userStore = useUserStore()
 
 const visible = ref(props.modelValue)
-watch(() => props.modelValue, (v) => { visible.value = v })
+watch(() => props.modelValue, (v) => {
+  visible.value = v
+  if (v) {
+    homeScore.value = 0
+    awayScore.value = 0
+    submitResult.value = ''
+  }
+})
 watch(visible, (v) => { emit('update:modelValue', v) })
 const homeScore = ref(0)
 const awayScore = ref(0)

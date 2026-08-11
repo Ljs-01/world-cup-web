@@ -6,10 +6,10 @@
       <h3>{{ stage.label }}</h3>
       <div class="bracket-matches" v-if="getMatchesByStage(stage.key).length > 0">
         <div v-for="m in getMatchesByStage(stage.key)" :key="m.id" class="bracket-match">
-          <span :class="{ winner: m.winner === 'HOME' }">{{ m.homeTeamName }}</span>
+          <span :class="{ winner: m.winner === 'HOME' }" class="team-link" @click="goTeam(m.homeTeamId)">{{ m.homeTeamName }}</span>
           <span class="score" v-if="m.homeScore != null">{{ m.homeScore }} : {{ m.awayScore }}</span>
           <span class="score" v-else>vs</span>
-          <span :class="{ winner: m.winner === 'AWAY' }">{{ m.awayTeamName }}</span>
+          <span :class="{ winner: m.winner === 'AWAY' }" class="team-link" @click="goTeam(m.awayTeamId)">{{ m.awayTeamName }}</span>
         </div>
       </div>
       <el-empty v-else :description="`暂无${stage.label}数据`" :image-size="60" />
@@ -19,12 +19,16 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { getBracket } from '../api/matches'
 import { STAGES } from '../constants'
 
+const router = useRouter()
 const knockoutStages = computed(() => STAGES.filter(s => s.key !== 'GROUP'))
 const matches = ref([])
 const loading = ref(false)
+
+function goTeam(id) { window.open(`/teams/${id}`, '_blank') }
 
 function getMatchesByStage(stage) {
   return matches.value.filter(m => m.stage === stage)
@@ -50,6 +54,8 @@ onMounted(async () => {
 .bracket-match span { font-size: 14px; }
 .score { font-weight: bold; color: #409EFF; }
 .winner { font-weight: bold; color: #f56c6c; }
+.team-link { cursor: pointer; }
+.team-link:hover { text-decoration: underline; }
 .loading-wrap { text-align: center; padding: 40px; color: #909399; }
 .loading-wrap span { margin-left: 8px; }
 </style>
